@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<g transform="translate(70 100) scale(.3125)" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+<path d="M256 392V196"/><path d="M178 274l78-78 78 78"/><path d="M136 164a172 172 0 0 1 240 0" opacity=".6"/>
+</g>
+<text x="250" y="206" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="76" fill="#fff">Air Fiber</text>
+</svg>

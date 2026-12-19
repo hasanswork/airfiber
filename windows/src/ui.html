@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Air Fiber</title>
+<style>
+  /* Follows the system light or dark setting. */
+  :root {
+    --bg: hsl(220 20% 94%); --card: #fff; --fg: hsl(218 24% 16%); --muted: hsl(216 12% 42%);
+    --accent: #2f6fed; --on-accent: #fff; --ok: #0e9f6e; --bad: #d04545; --line: hsl(216 16% 84%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1116; --card: #171b22; --fg: #f2f4f7; --muted: #9aa4b2;
+      --accent: #5b93ff; --on-accent: #0b1220; --ok: #34d399; --bad: #f87171; --line: #2a303c;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--fg);
+    user-select: none; cursor: default; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  header { padding: 18px 22px 6px; }
+  h1 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  header p { color: var(--muted); }
+  .label { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .link { color: var(--accent); font-size: 12px; font-weight: 700; padding: 2px 0 2px 14px; letter-spacing: 0; text-transform: none; }
+  .link:hover { text-decoration: underline; }
+  #devices { padding: 0 22px; display: flex; flex-direction: column; gap: 6px; }
+  .dev { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 14px; border-radius: 14px;
+    background: var(--card); border: 2px solid transparent; }
+  .dev.sel { border-color: var(--accent); }
+  .dev b { display: block; font-size: 15px; }
+  .dev span { font-size: 12px; color: var(--muted); }
+  .dev.off span { color: var(--bad); }
+  .dev i { width: 10px; height: 10px; border-radius: 99px; background: var(--ok); flex: none; }
+  .dev.off i { background: var(--line); }
+  .note { padding: 4px 24px 0; color: var(--muted); font-size: 13px; }
+  .note.msg { color: var(--fg); font-weight: 600; padding-top: 10px; }
+  #drop { margin: 14px 22px 0; border: 2px dashed var(--line); border-radius: 18px; padding: 20px 16px; text-align: center;
+    background: var(--card); transition: border-color .15s, background-color .15s; }
+  #drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+  #drop b { display: block; font-size: 16px; }
+  #drop span { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+  .btn { height: 36px; padding: 0 18px; border-radius: 99px; font-weight: 700; background: var(--accent); color: var(--on-accent); }
+  .btn.ghost { background: none; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .btn:hover { filter: brightness(1.08); }
+  #items { flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .item { background: var(--card); border-radius: 14px; padding: 10px 14px; }
+  .item b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item span { font-size: 12px; color: var(--muted); }
+  .item.done span { color: var(--ok); }
+  .item.failed span { color: var(--bad); }
+  .bar { height: 5px; border-radius: 99px; background: var(--line); margin: 7px 0 4px; overflow: hidden; }
+  .bar div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s linear; }
+  dialog { border: 0; border-radius: 18px; padding: 20px; background: var(--card); color: var(--fg); width: 320px; margin: auto; }
+  dialog::backdrop { background: rgb(0 0 0 / .45); }
+  dialog h2 { font-size: 16px; margin-bottom: 4px; }
+  dialog p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  dialog input { width: 100%; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 0 12px; font: inherit; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header><h1>Air Fiber</h1><p>Send files to your TV over the local network</p></header>
+
+<div class="label"><span>Send to</span><span><button class="link" id="search">Search again</button><button class="link" id="enter">Enter the TV's address</button></span></div>
+<div id="devices"></div>
+<p class="note" id="searchNote"></p>
+
+<div id="drop">
+  <b>Drop files or folders here</b>
+  <span id="dropNote">They are sent to the chosen TV right away</span>
+  <div class="row"><button class="btn" id="pick">Choose files</button><button class="btn ghost" id="pickFolder">Choose a folder</button></div>
+</div>
+<p class="note msg hidden" id="message"></p>
+
+<div class="label" id="itemsLabel"><span id="itemsTitle">Files</span><span>
+  <button class="link hidden" id="cancel">Cancel</button><button class="link hidden" id="retry">Try failed again</button><button class="link hidden" id="clear">Clear list</button></span></div>
+<div id="items"></div>
+
+<dialog id="dlg"><form method="dialog">
+  <h2>TV address</h2><p>Type the address shown on the TV's Air Fiber screen.</p>
+  <input id="host" placeholder="192.168.1.50" autocomplete="off" spellcheck="false">
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" value="no">Cancel</button><button class="btn" value="yes">Add</button></div>
+</form></dialog>
+
+<script>
+  function send(cmd, extra) { window.ipc.postMessage(JSON.stringify(Object.assign({ cmd: cmd }, extra || {}))); }
+  function $(id) { return document.getElementById(id); }
+  function size(b) { var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i ? b.toFixed(b >= 100 ? 0 : 1) : b) + ' ' + u[i]; }
+  function time(s) { s = Math.round(s); return s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ' min ' + (s % 60) + ' s' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min'; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var rows = {};
+  function render(s) {
+    var box = $('devices'); box.textContent = '';
+    s.devices.forEach(function (d) {
+      var b = el('button', 'dev' + (d.selected ? ' sel' : '') + (d.online ? '' : ' off'));
+      b.appendChild(el('i'));
+      var t = el('div'); t.appendChild(el('b', '', d.name));
+      t.appendChild(el('span', '', d.online ? d.host + (d.link ? '  ·  ' + d.link : '') : d.host + (s.searching ? '  ·  looking…' : '  ·  not found right now')));
+      b.appendChild(t);
+      b.onclick = function () { send('select', { host: d.host }); };
+      box.appendChild(b);
+    });
+    $('searchNote').textContent = s.searching ? 'Looking for TVs on this network…'
+      : s.devices.length ? '' : 'No TV found. Open Air Fiber on the TV and make sure this PC is on the same network, then search again. You can also enter the address the TV shows.';
+    var target = s.devices.filter(function (d) { return d.selected; })[0];
+    var slow = target && /2\.4 GHz/.test(target.link || '');
+    $('dropNote').textContent = slow ? target.name + ' is on 2.4 GHz Wi-Fi, which is slow. Put the TV on 5 GHz or a cable for fast transfers.' : target ? 'They are sent to ' + target.name + ' right away' : 'Choose a TV above first';
+    $('message').textContent = s.message || ''; $('message').classList.toggle('hidden', !s.message);
+
+    var list = $('items'), seen = {};
+    s.items.forEach(function (it) {
+      seen[it.id] = 1;
+      var r = rows[it.id];
+      if (!r) {
+        r = rows[it.id] = { box: el('div', 'item'), name: el('b', '', it.name), bar: el('div', 'bar'), fill: el('div'), sub: el('span') };
+        r.box.title = it.name; r.bar.appendChild(r.fill); r.box.appendChild(r.name); r.box.appendChild(r.bar); r.box.appendChild(r.sub);
+        list.appendChild(r.box);
+      }
+      var sending = it.state === 2;
+      r.box.className = 'item' + (it.state === 3 ? ' done' : it.state === 4 ? ' failed' : '');
+      r.bar.classList.toggle('hidden', !sending);
+      r.fill.style.width = (it.size ? it.sent / it.size * 100 : 100) + '%';
+      r.sub.textContent = it.state === 0 ? size(it.size) + '  ·  waiting for a TV'
+        : it.state === 1 ? size(it.size) + '  ·  waiting'
+        : sending ? (it.note && !it.speed ? it.note : size(it.sent) + ' of ' + size(it.size) + '  ·  ' + size(it.speed) + '/s' + (it.speed ? '  ·  ' + time((it.size - it.sent) / it.speed) + ' left' : ''))
+        : it.state === 3 ? 'Sent  ·  ' + size(it.size) : (it.note || 'Not sent');
+    });
+    Object.keys(rows).forEach(function (id) { if (!seen[id]) { rows[id].box.remove(); delete rows[id]; } });
+    var done = s.items.filter(function (i) { return i.state === 3; }).length, failed = s.items.filter(function (i) { return i.state === 4; }).length;
+    $('itemsLabel').classList.toggle('hidden', !s.items.length);
+    $('itemsTitle').textContent = s.items.length ? done + ' of ' + s.items.length + ' sent' : 'Files';
+    $('cancel').classList.toggle('hidden', !s.running);
+    $('retry').classList.toggle('hidden', s.running || !failed);
+    $('clear').classList.toggle('hidden', s.running || !s.items.length);
+  }
+  function dragging(on) { $('drop').classList.toggle('over', on); }
+
+  $('search').onclick = function () { send('search'); };
+  $('pick').onclick = function () { send('pick'); };
+  $('pickFolder').onclick = function () { send('pickFolder'); };
+  $('cancel').onclick = function () { send('cancel'); };
+  $('retry').onclick = function () { send('retry'); };
+  $('clear').onclick = function () { send('clear'); };
+  $('enter').onclick = function () { $('host').value = ''; $('dlg').showModal(); };
+  $('dlg').onclose = function () { if ($('dlg').returnValue === 'yes' && $('host').value.trim()) send('addHost', { host: $('host').value }); };
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  send('ready');
+</script>
+</body>
+</html>
