@@ -1,5 +1,12 @@
 # Air Fiber
 
+> **2026-12-21: the TV app has moved to [Air](https://github.com/hasanswork/air).**
+> Air Receiver takes files *and* remote-control commands in one app and one service, and is
+> lighter on small boxes. Install it on the TV in place of *Air Fiber for TV* (it offers to
+> remove the old app; the two cannot run side by side, they use the same ports). The phone and
+> Windows senders in this repository keep working against Air Receiver: press **Allow** once
+> more on the TV. This repository stays as the home of the Windows sender.
+
 Send files and folders over your home network to an Android TV box, from an Android phone or a
 Windows PC. No cloud, no account, no cable: the devices only need to be on the same network.
 
